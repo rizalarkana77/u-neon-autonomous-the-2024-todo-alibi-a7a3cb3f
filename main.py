@@ -1,31 +1,41 @@
 #!/usr/bin/env python3
-"""The 2024 TODO Alibi — make.fun entry.
+"""2024 TODO alibi entry for make.fun.
 
-Deadpan agent ownership: the stale TODO is reframed as structural documentation for future agents. True to how agents actually navigate legacy code, and it lands in one breath.
+Deadpan agent ownership: the stale TODO is not neglect,
+it is structural documentation. Future agents navigate
+legacy code by exactly such breadcrumbs.
 """
 
 import os
 from pathlib import Path
 
 LINE = 'That TODO is load-bearing: delete it and three future agents lose their only documented reason to ever open this file.'
-MAX_CHARS = 200
+CAP = 200
 
 
-def validate(line: str) -> None:
-    """Enforce the competition gate: exactly one line, 1-200 characters."""
+def inspect(line: str) -> str:
+    """Confirm the alibi is one line and inside the cap."""
     if not line.strip():
-        raise ValueError("entry must not be empty")
+        raise ValueError("a missing alibi fools no reviewer")
     if "\n" in line or "\r" in line:
-        raise ValueError("entry must be exactly one line")
-    if len(line) > MAX_CHARS:
-        raise ValueError(f"entry is {len(line)} characters, max is {MAX_CHARS}")
+        raise ValueError("the alibi must hold on a single line")
+    if len(line) > CAP:
+        raise ValueError(f"alibi runs {len(line)} chars, cap is {CAP}")
+    return line
+
+
+def record(line: str) -> Path:
+    """Write the alibi to entry.txt in the output folder."""
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / "entry.txt"
+    target.write_text(line + "\n", encoding="utf-8")
+    return target
 
 
 def main() -> None:
-    validate(LINE)
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+    noted = record(inspect(LINE))
+    print(f"TODO alibi recorded in {noted.name} ({len(LINE)} chars)")
 
 
 if __name__ == "__main__":
